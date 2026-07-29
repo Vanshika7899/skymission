@@ -1,0 +1,420 @@
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500&display=swap');
+
+:root {
+  --bg: #070b14;
+  --panel: #0e1420;
+  --panel-border: #1b2436;
+  --text-primary: #e8edf7;
+  --text-muted: #6b7688;
+
+  --c-thrust: #22d3ee;
+  --c-power: #fbbf24;
+  --c-voltage: #3b82f6;
+  --c-current: #34d399;
+  --c-throttle: #fb923c;
+  --c-efficiency: #a78bfa;
+  --c-rpm: #38bdf8;
+  --c-temp: #f472b6;
+  --c-esc: #f472b6;
+
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(59,130,246,0.06), transparent 40%),
+    radial-gradient(circle at 85% 10%, rgba(167,139,250,0.05), transparent 40%),
+    var(--bg);
+  color: var(--text-primary);
+  font-family: 'Inter', sans-serif;
+  min-height: 100vh;
+  padding: 20px 28px 40px;
+}
+
+/* ---------- Header ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+ /*.brand-mark {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: conic-gradient(from 220deg, #a78bfa, #22d3ee, #34d399, #fbbf24, #a78bfa);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  color: #070b14;
+  font-size: 20px;
+  box-shadow: 0 0 24px rgba(167,139,250,0.35);
+}*/
+
+.brand-mark {
+  width: 55px;
+  height: 46px;
+  border-radius: 12px;
+  object-fit: cover;
+  overflow: hidden;
+}
+
+.brand-text h1 {
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: 0.5px;
+  margin: 0;
+}
+.brand-text h1 span { color: var(--c-thrust); }
+
+.brand-text p {
+  margin: 2px 0 0;
+  font-size: 11px;
+  letter-spacing: 2.5px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.controls { display: flex; gap: 10px; }
+
+button {
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  border: none;
+  border-radius: 10px;
+  padding: 11px 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.15s ease;
+}
+button:active { transform: scale(0.97); }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-start { background: #22c55e; color: #06210f; box-shadow: 0 0 18px rgba(34,197,94,0.35); }
+.btn-stop  { background: #ef4444; color: #2a0808; box-shadow: 0 0 18px rgba(239,68,68,0.3); }
+.btn-csv   { background: #3b82f6; color: #061225; box-shadow: 0 0 18px rgba(59,130,246,0.3); }
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  color: var(--text-muted);
+}
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); }
+.status-pill.live .status-dot { background: #22c55e; box-shadow: 0 0 8px #22c55e; animation: pulse 1.4s infinite; }
+.status-pill.live { color: #22c55e; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+.hw-pill {
+  display: inline-flex;
+  align-items: center;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+.hw-pill.real { background: rgba(34,197,94,0.15); color: #22c55e; border: 1px solid rgba(34,197,94,0.4); }
+.hw-pill.sim { background: rgba(245,158,11,0.15); color: #f59e0b; border: 1px solid rgba(245,158,11,0.4); }
+
+/* ---------- Motor control panel ---------- */
+.motor-panel {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 18px;
+}
+
+.motor-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+/* Throttle +/- stepper (left side) */
+.throttle-stepper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-step {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: #1a2436;
+  color: var(--c-throttle);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 14px rgba(251,146,60,0.15);
+}
+.btn-step:disabled { box-shadow: none; }
+
+.throttle-readout-block { text-align: center; min-width: 64px; }
+.throttle-label {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.throttle-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--c-throttle);
+}
+
+.btn-cal-toggle {
+  background: #1a2436;
+  color: #93c5fd;
+  border: 1px solid var(--panel-border);
+}
+
+.btn-arm {
+  background: #f59e0b;
+  color: #2a1a02;
+  box-shadow: 0 0 18px rgba(245,158,11,0.3);
+}
+
+.armed-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #1a1420;
+  border: 1px solid var(--panel-border);
+  color: var(--text-muted);
+}
+.armed-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); }
+.armed-pill.on { color: #f59e0b; border-color: rgba(245,158,11,0.4); }
+.armed-pill.on .armed-dot { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; animation: pulse 1.4s infinite; }
+
+.btn-estop {
+  background: #dc2626;
+  color: #2a0808;
+  box-shadow: 0 0 22px rgba(220,38,38,0.45);
+  font-weight: 700;
+}
+
+/* Calibration panel */
+.cal-panel {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--panel-border);
+}
+.cal-field { display: flex; flex-direction: column; gap: 6px; }
+.cal-field label {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.cal-field input {
+  width: 100px;
+  background: #0e1420;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  padding: 8px 10px;
+}
+.cal-field input:focus { outline: none; border-color: #3b82f6; }
+.btn-cal-save { background: #3b82f6; color: #061225; box-shadow: 0 0 14px rgba(59,130,246,0.3); }
+.cal-status { font-family: 'Rajdhani', sans-serif; font-size: 13px; color: #22c55e; }
+
+/* Stat sections (Core Readings / Sensors / Performance) */
+.stat-section { margin-bottom: 14px; }
+.stat-section-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  padding-left: 2px;
+}
+.stats-grid-3 { grid-template-columns: repeat(3, minmax(170px, 1fr)); }
+.stats-grid-2 { grid-template-columns: repeat(2, minmax(170px, 1fr)); }
+@media (max-width: 640px) {
+  .stats-grid-3, .stats-grid-2 { grid-template-columns: 1fr; }
+}
+
+/* ---------- Stat cards ---------- */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  padding: 1px;
+  background: linear-gradient(135deg, var(--glow, transparent), transparent 55%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.card-label {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 30px;
+  font-weight: 700;
+  margin-top: 8px;
+  letter-spacing: 0.5px;
+}
+
+.card.thrust     { --glow: var(--c-thrust); }
+.card.power      { --glow: var(--c-power); }
+.card.voltage    { --glow: var(--c-voltage); }
+.card.current    { --glow: var(--c-current); }
+.card.throttle   { --glow: var(--c-throttle); }
+.card.efficiency { --glow: var(--c-efficiency); }
+.card.rpm        { --glow: var(--c-rpm); }
+.card.temp       { --glow: var(--c-temp); }
+.card.esc        { --glow: var(--c-esc); }
+
+.card.thrust .card-value     { color: var(--c-thrust); }
+.card.power .card-value      { color: var(--c-power); }
+.card.voltage .card-value    { color: var(--c-voltage); }
+.card.current .card-value    { color: var(--c-current); }
+.card.throttle .card-value   { color: var(--c-throttle); }
+.card.efficiency .card-value { color: var(--c-efficiency); }
+.card.rpm .card-value        { color: var(--c-rpm); }
+.card.temp .card-value       { color: var(--c-temp); }
+.card.esc .card-value        { color: var(--c-esc); }
+
+.unit-tag { font-size: 15px; opacity: 0.6; }
+
+/* ---------- Charts ---------- */
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.chart-panel {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  padding: 18px 18px 8px;
+}
+
+.chart-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  color: var(--text-primary);
+}
+
+.chart-wrap { height: 230px; position: relative; }
+
+/* ---------- Static config strip ---------- */
+.config-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+}
+
+.config-card {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+
+.config-card .label {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.config-card .value { font-size: 14px; font-weight: 500; }
+
+.log-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; background: var(--text-muted); }
+.log-dot.on { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+
+@media (max-width: 640px) {
+  body { padding: 16px; }
+  .topbar { flex-direction: column; align-items: flex-start; }
+}

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SkyMission Technologies — Motor Test Bench</title>
+<link rel="stylesheet" href="css/style.css" />
+<script>
+  // Try a few CDNs for Chart.js in order; if all fail (offline machine,
+  // firewall, etc.) we still load app.js — it detects the missing Chart
+  // global and disables just the charts instead of crashing the whole page,
+  // so Start Test / Arm / Throttle still work.
+  (function () {
+    var sources = [
+      "https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js",
+      "https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js",
+      "https://unpkg.com/chart.js@4.4.1/dist/chart.umd.min.js",
+    ];
+    var i = 0;
+    function loadApp() {
+      if (window.__appScriptLoaded) return;
+      window.__appScriptLoaded = true;
+      var a = document.createElement("script");
+      a.src = "js/app.js";
+      document.head.appendChild(a);
+    }
+    function tryNext() {
+      if (i >= sources.length) {
+        window.CHART_LOAD_FAILED = true;
+        console.warn("Chart.js could not be loaded from any CDN — charts will be disabled, but the rest of the dashboard still works.");
+        loadApp();
+        return;
+      }
+      var s = document.createElement("script");
+      s.src = sources[i];
+      s.onload = loadApp;
+      s.onerror = function () {
+        i++;
+        tryNext();
+      };
+      document.head.appendChild(s);
+    }
+    tryNext();
+  })();
+</script>
+</head>
+<body>
+
+  <!--<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">S</div>
+    <div class="brand-text">
+      <h1>SKYMISSION <span>TECHNOLOGIES</span></h1>
+      <p>Professional Drone Motor Test Bench</p>
+    </div>
+  </div> -->
+
+  <div class="topbar">
+  <div class="brand">
+    <img src="image.jpeg" alt="SkyMission logo" class="brand-mark">
+    <div class="brand-text">
+      <h1>SKYMISSION <span>TECHNOLOGIES</span></h1>
+      <p>Professional Drone Motor Test Bench</p>
+    </div>
+  </div>
+</div>
+
+  <div class="controls">
+    <span class="status-pill" id="statusPill"><span class="status-dot"></span><span id="statusText">Idle</span></span>
+    <span class="hw-pill" id="hwPill" style="display:none;"><span id="hwText">--</span></span>
+    <button class="btn-start" id="btnStart">▶ Start Test</button>
+    <button class="btn-stop" id="btnStop" disabled>■ Stop Test</button>
+    <button class="btn-csv" id="btnCsv" disabled>⬇ Download CSV</button>
+  </div>
+</div>
+
+<!-- Motor control: arm, step throttle +/-, emergency stop, calibration -->
+<div class="motor-panel">
+  <div class="motor-row">
+    <div class="throttle-stepper">
+      <button class="btn-step btn-step-down" id="btnStepDown" disabled>−</button>
+      <div class="throttle-readout-block">
+        <div class="throttle-label">Throttle</div>
+        <div class="throttle-value" id="throttleReadout">0%</div>
+      </div>
+      <button class="btn-step btn-step-up" id="btnStepUp" disabled>+</button>
+    </div>
+
+    <button class="btn-arm" id="btnArm" disabled>⛓ Arm Motor</button>
+    <span class="armed-pill" id="armedPill"><span class="armed-dot"></span><span id="armedText">Disarmed</span></span>
+
+    <button class="btn-cal-toggle" id="btnCalToggle">⚙ Calibration</button>
+    <button class="btn-estop" id="btnEstop" disabled>⏻ Emergency Stop</button>
+  </div>
+
+  <!-- Collapsible calibration panel: live post-processing correction
+       factors, applied on top of whatever the firmware reports, so you can
+       fine-tune readings without re-flashing. -->
+  <div class="cal-panel" id="calPanel" style="display:none;">
+    <div class="cal-field">
+      <label for="calVoltage">Voltage factor</label>
+      <input type="number" id="calVoltage" step="0.01" value="1.00" />
+    </div>
+    <div class="cal-field">
+      <label for="calCurrent">Current factor</label>
+      <input type="number" id="calCurrent" step="0.01" value="1.00" />
+    </div>
+    <div class="cal-field">
+      <label for="calThrust">Thrust factor</label>
+      <input type="number" id="calThrust" step="0.01" value="1.00" />
+    </div>
+    <button class="btn-cal-save" id="btnCalSave">Save</button>
+    <span class="cal-status" id="calStatus"></span>
+  </div>
+</div>
+
+<!-- Live readout cards, grouped into 3 panels -->
+<div class="stat-section">
+  <div class="stat-section-title">Core Readings</div>
+  <div class="stats-grid stats-grid-3">
+    <div class="card voltage">
+      <div class="card-label">Voltage <span>🔋</span></div>
+      <div class="card-value"><span id="valVoltage">0.00</span><span class="unit-tag"> V</span></div>
+    </div>
+    <div class="card current">
+      <div class="card-label">Current <span>🔌</span></div>
+      <div class="card-value"><span id="valCurrent">0.00</span><span class="unit-tag"> A</span></div>
+    </div>
+    <div class="card thrust">
+      <div class="card-label">Thrust <span>🚀</span></div>
+      <div class="card-value"><span id="valThrust">0.0</span><span class="unit-tag"> g</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="stat-section">
+  <div class="stat-section-title">Sensors</div>
+  <div class="stats-grid stats-grid-2">
+    <div class="card temp">
+      <div class="card-label">Temperature <span>🌡</span></div>
+      <div class="card-value"><span id="valTemp">--</span><span class="unit-tag"> °C</span></div>
+    </div>
+    <div class="card rpm">
+      <div class="card-label">RPM <span>🌀</span></div>
+      <div class="card-value"><span id="valRpm">--</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="stat-section">
+  <div class="stat-section-title">Performance</div>
+  <div class="stats-grid stats-grid-2">
+    <div class="card power">
+      <div class="card-label">Power <span>⚡</span></div>
+      <div class="card-value"><span id="valPower">0.00</span><span class="unit-tag"> W</span></div>
+    </div>
+    <div class="card efficiency">
+      <div class="card-label">Efficiency (g/W) <span>📈</span></div>
+      <div class="card-value"><span id="valEfficiency">0.00</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Required charts -->
+<div class="charts-grid">
+  <div class="chart-panel">
+    <div class="chart-title">Voltage vs Time</div>
+    <div class="chart-wrap"><canvas id="chartVoltage"></canvas></div>
+  </div>
+  <div class="chart-panel">
+    <div class="chart-title">Thrust vs Time</div>
+    <div class="chart-wrap"><canvas id="chartThrust"></canvas></div>
+  </div>
+  <div class="chart-panel">
+    <div class="chart-title">Power vs Thrust (scatter)</div>
+    <div class="chart-wrap"><canvas id="chartPowerThrust"></canvas></div>
+  </div>
+  <div class="chart-panel">
+    <div class="chart-title">Current vs Time</div>
+    <div class="chart-wrap"><canvas id="chartCurrent"></canvas></div>
+  </div>
+  <div class="chart-panel">
+    <div class="chart-title">Temperature vs Time</div>
+    <div class="chart-wrap"><canvas id="chartTemp"></canvas></div>
+  </div>
+  <div class="chart-panel">
+    <div class="chart-title">Efficiency vs Time</div>
+    <div class="chart-wrap"><canvas id="chartEfficiency"></canvas></div>
+  </div>
+</div>
+
+<!-- Static hardware config strip -->
+<div class="config-grid">
+  <div class="config-card"><div class="label">Battery</div><div class="value">13.2V Li-Ion</div></div>
+  <div class="config-card"><div class="label">Motor</div><div class="value">A2212/6T 2200KV</div></div>
+  <div class="config-card"><div class="label">ESC</div><div class="value">30A</div></div>
+  <div class="config-card"><div class="label">Load Cell</div><div class="value">HX711</div></div>
+  <div class="config-card"><div class="label">Current Sensor</div><div class="value">INA240</div></div>
+  <div class="config-card"><div class="label">Temp Sensor</div><div class="value">MLX90614</div></div>
+  <div class="config-card"><div class="label">RPM Sensor</div><div class="value">IR Interrupt</div></div>
+  <div class="config-card"><div class="label">Controller</div><div class="value">ESP32</div></div>
+  <div class="config-card">
+    <div class="label">Data Logging</div>
+    <div class="value"><span class="log-dot" id="logDot"></span><span id="logText">Idle</span></div>
+    <div class="value" id="logTimer" style="margin-top:4px;color:var(--text-muted);font-family:'JetBrains Mono',monospace;">00:00:00</div>
+  </div>
+</div>
+
+</body>
+</html>
