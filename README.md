@@ -1,14 +1,14 @@
 # SkyMission Technologies — Motor Test Bench
 
-Full-stack dashboard for your drone motor test bench: FastAPI backend that
+Full-stack dashboard for drone motor test bench: FastAPI backend that
 talks to your ESP32 (MicroPython) firmware over serial — both reading its
 telemetry and sending it arm/throttle/stop commands — stores everything in
 PostgreSQL, and streams it live to a dark, neon dashboard with all 6
 required charts plus manual motor control.
 
-## How it matches your firmware
+## How it matches firmware
 
-Your firmware prints telemetry every ~500ms, now including real temperature
+Firmware prints telemetry every ~500ms, now including real temperature
 (MLX90614) and RPM (IR interrupt sensor):
 ```
 Throttle: 15% | V: 13.35 V | A: 0.06 A | W: 0.82 W | Thrust: 2337.5 g | Temp: 27.30°C | RPM: 4210
@@ -25,7 +25,7 @@ The dashboard's throttle **+ / − buttons** send exactly one character per
 click — a 1:1 match to a manual keypress, no bursts or ambiguity.
 
 ### Calibration factors (no re-flashing needed)
-Your firmware bakes calibration constants in at flash time
+Firmware bakes calibration constants in at flash time
 (`thrust_calibration`, `voltage_calibration`, the current lookup table).
 Changing those means editing the `.py` file and re-uploading. To let you
 fine-tune readings live, the dashboard has a **⚙ Calibration** panel with
@@ -33,7 +33,7 @@ three multipliers (Voltage / Current / Thrust) applied *on top of* whatever
 the firmware reports — e.g. `corrected_voltage = raw_voltage × factor`.
 Power and Efficiency are always recomputed from the corrected values, so
 everything stays consistent. Defaults are `1.00` (trust the firmware as-is).
-These are backend-side, not firmware-side — they don't touch your ESP32 at
+These are backend-side, not firmware-side — they don't touch ESP32 at
 all, so they take effect instantly and reset to `1.00` if you restart the
 backend (unless you save different defaults in the code).
 
@@ -62,7 +62,7 @@ motor_test_bench/
 
 ## 1. Database
 
-You said PostgreSQL is already set up — good, you just need a database and
+PostgreSQL is already set up , just need a database and
 credentials:
 
 ```sql
@@ -70,7 +70,7 @@ CREATE DATABASE motor_test_bench;
 ```
 
 Tables are created automatically the first time the backend starts (via
-`Base.metadata.create_all`), so you normally don't need to run
+`Base.metadata.create_all`), so we normally don't need to run
 `database/schema.sql` manually — it's there for reference or if you'd rather
 create the schema yourself.
 
@@ -214,7 +214,7 @@ begins logging data to PostgreSQL; it does not arm or spin the motor.**
 To actually run the motor:
 1. Click **Start Test**.
 2. Click **Arm Motor** (sends `s` to the firmware).
-3. Move the **Throttle slider** and release it — that sends the `+`/`-`
+3. Increase throttle form "+" and decrease from "-" it sends the `+`/`-`
    commands to ramp up.
 
 If the motor still doesn't respond after arming + setting throttle, check:
